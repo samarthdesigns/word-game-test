@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Reveal Grid</title>
+
+<!-- Inter Font -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #f6f7f8;          
+  --card: #ffffff;        
+  --primary: #ff5a5f;     
+  --secondary: #00a699;   
+  --text: #484848;        
+  --muted: #8c8c8c;       
+  --border: #e8e8e8;      
+  --radius: 1.5vh;        
+  --shadow: 0 4px 15px rgba(0,0,0,0.05);
+}
+
+* { box-sizing: border-box; transition: all 0.25s ease; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4vh 0;
+}
+
+h1 {
+  font-size:3vw;
+  font-weight:400;
+  color: var(--primary);
+  text-align:center;
+  margin-bottom:2vh;
+}
+
+p {
+  font-size:1.6vw;
+  color: var(--muted);
+  margin-bottom:2vh;
+}
+
+#input-section {
+  width: 90%;
+  max-width: 1000px;
+  background: var(--card);
+  padding: 4vh 3vw;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+#sentence-wrapper,
+#answer-wrapper {
+  position: relative;
+  width: 84vw;
+  max-width:900px;
+  margin-bottom:1.5vh;
+}
+
+#sentence-wrapper input,
+#answer-wrapper input {
+  width: 100%;
+  padding: 3vh 2vw;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 2.2vw;
+  background: var(--card);
+  color: var(--text);
+  text-align: center;
+  height: auto;
+}
+
+#toggle-visibility {
+  position: absolute; right: 4%;
+  top: 50%; transform: translateY(-50%);
+  cursor: pointer;
+  font-size:2vw;
+  color: var(--muted);
+  user-select:none;
+}
+
+#wordCount {
+  font-size: 1.5vw;
+  color: var(--muted);
+  margin-bottom:1vh;
+}
+
+button {
+  background: var(--primary);
+  color: white;
+  border: none;
+  padding:2vh 4vw;
+  border-radius: var(--radius);
+  cursor:pointer;
+  font-size:2vw;
+  margin-top:2vh;
+  font-weight:400;
+  box-shadow: var(--shadow);
+}
+button:hover { background:#ff7175; }
+
+#display-section {
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  width:100%;
+  margin-top:4vh;
+}
+
+.grid-container {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:2vh;
+  margin-top:2vh;
+}
+
+.word-pair {
+  display:flex;
+  justify-content:center;
+  gap:4vw;
+}
+
+.word-container {
+  display:flex;
+  align-items:center;
+  gap:1vw;
+  width:40vw;
+  max-width:480px;
+}
+
+.word-number {
+  width: 4vh;
+  height: 4vh;
+  border-radius:50%;
+  background: var(--secondary);
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1.5vw;
+  flex-shrink:0;
+}
+
+.word-btn {
+  flex-grow:1;
+  height: 10vh;
+  background: var(--card);
+  border:1px solid var(--border);
+  border-radius: var(--radius);
+  text-align:center;
+  line-height:10vh;
+  font-size:2vw;
+  color: var(--muted);
+  box-shadow: var(--shadow);
+  cursor:pointer;
+}
+
+.word-btn:hover { background: var(--secondary); color:white; }
+
+/* Animations */
+@keyframes fadeSlideUp {
+  0% { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeScale {
+  0% { opacity: 0; transform: scale(0.95); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.word-btn.revealed {
+  animation: fadeSlideUp 0.35s ease-out forwards;
+  background: var(--card);
+  color: var(--text);
+}
+
+#answer-box.revealed {
+  animation: fadeScale 0.4s ease-out forwards;
+}
+
+#answer-box {
+  width:84vw;
+  max-width:1040px;
+  height:10vh;
+  background: var(--card);
+  border:1px solid var(--border);
+  border-radius: var(--radius);
+  text-align:center;
+  line-height:10vh;
+  cursor:pointer;
+  font-size:2vw;
+  color: var(--muted);
+  margin-top:4vh;
+  box-shadow: var(--shadow);
+}
+#answer-box:hover { background: var(--secondary); color:white; }
+
+#refresh-btn {
+  background:#ffb3a7;
+  margin-top:3vh;
+}
+#refresh-btn:hover { background:#ff9a8c; }
+
+@media (max-width: 800px){
+  h1{font-size:6vw;} 
+  p{font-size:4vw;}
+  input,button{font-size:4vw;}
+  #wordCount{font-size:3.5vw;}
+  .word-btn{font-size:4vw;height:8vh;line-height:8vh;}
+  #answer-box{font-size:4vw;height:9vh;line-height:9vh;}
+  #toggle-visibility{font-size:4vw;right:5%;}
+}
+</style>
+</head>
+<body>
+
+<h1>Word Reveal Grid</h1>
+
+<div id="input-section">
+  <p>Enter a sentence with exactly 10 words:</p>
+  <div id="sentence-wrapper">
+    <input type="password" id="wordSentence" placeholder="Type your 10-word sentence...">
+    <span id="toggle-visibility">👁️</span>
+  </div>
+  <div id="wordCount">Words entered: 0 / 10</div>
+  <div id="answer-wrapper">
+    <input type="text" id="answer" placeholder="Enter the answer...">
+  </div>
+  <button onclick="generateGrid()">Generate Grid</button>
+</div>
+
+<div id="display-section">
+  <div class="grid-container" id="word-grid"></div>
+  <div id="answer-box" onclick="revealAnswer()">Click to Reveal Answer</div>
+  <button id="refresh-btn" onclick="refreshPage()">Restart</button>
+</div>
+
+<script>
+let words=[];
+let answerText="";
+let lastRevealTime=0;
+
+// Elements
+const sentenceInput=document.getElementById("wordSentence");
+const wordCountDisplay=document.getElementById("wordCount");
+const toggleEye=document.getElementById("toggle-visibility");
+
+// Word count
+sentenceInput.addEventListener("input",()=>{
+  const val=sentenceInput.value.trim();
+  const count=val.split(/\s+/).filter(Boolean).length;
+  wordCountDisplay.textContent=`Words entered: ${count} / 10`;
+  wordCountDisplay.style.color=count===10?"var(--secondary)":"var(--muted)";
+});
+
+// Eye toggle
+toggleEye.addEventListener("click",()=>{
+  const start=sentenceInput.selectionStart;
+  const end=sentenceInput.selectionEnd;
+  sentenceInput.type=sentenceInput.type==="password"?"text":"password";
+  toggleEye.textContent=sentenceInput.type==="password"?"👁️":"🙈";
+  sentenceInput.setSelectionRange(start,end);
+});
+
+function generateGrid(){
+  const sentence=sentenceInput.value.trim();
+  const splitWords=sentence.split(/\s+/).filter(Boolean);
+  if(splitWords.length!==10){ alert("Please enter exactly 10 words."); return;}
+  words=splitWords;
+
+  answerText=document.getElementById("answer").value.trim();
+  if(!answerText){alert("Please enter the answer."); return;}
+
+  document.getElementById("input-section").style.display="none";
+  document.getElementById("display-section").style.display="flex";
+
+  const grid=document.getElementById("word-grid");
+  grid.innerHTML="";
+
+  for(let i=0;i<5;i++){
+    const pairDiv=document.createElement("div");
+    pairDiv.className="word-pair";
+    pairDiv.innerHTML=`
+      <div class="word-container">
+        <div class="word-number">${i+1}</div>
+        <div class="word-btn" onclick="revealWord(${i},this)"></div>
+      </div>
+      <div class="word-container">
+        <div class="word-number">${i+6}</div>
+        <div class="word-btn" onclick="revealWord(${i+5},this)"></div>
+      </div>
+    `;
+    grid.appendChild(pairDiv);
+  }
+}
+
+// Staggered reveal
+function revealWord(index, el){
+  const now=Date.now();
+  const delay=Math.max(0, index*80-(now-lastRevealTime)); // 80ms per index
+  setTimeout(()=>{
+    el.innerText = words[index];
+    el.classList.add("revealed");
+  }, delay);
+  lastRevealTime=now;
+}
+
+function revealAnswer(){
+  const box = document.getElementById("answer-box");
+  box.innerText = answerText;
+  box.classList.add("revealed");
+}
+
+function refreshPage(){ location.reload(); }
+</script>
+
+</body>
+</html>
